@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>Muse Wulan Animation Engine Renderer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #141923;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+    }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<script>
+(() => {
+  const canvas = document.getElementById("stage");
+  const ctx = canvas.getContext("2d");
+
+  let TIMELINE = null;
+  let DEBUG_MODE = false;
+  let WIDTH = 1080;
+  let HEIGHT = 1920;
+
+  // Isometric projection helpers (30 deg elevation, 45 deg rotation style).
+  const ISO_X = 76;
+  const ISO_Y = 40;
+  const ISO_Z = 66;
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeInOutCubic(t) {
+    t = clamp(t, 0, 1);
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+  function easeOutBack(t) {
+    t = clamp(t, 0, 1);
+    const c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  }
+  function easeOutCubic(t) {
+    t = clamp(t, 0, 1);
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  function isoProject(wx, wy, wz, cam) {
+    const dx = wx - cam.tx;
+    const dy = wy - cam.ty;
+    const sx = (dx - dy) * ISO_X * cam.zoom + cam.cx;
+    const sy = (dx + dy) * ISO_Y * cam.zoom - wz * ISO_Z * cam.zoom + cam.cy;
+    return { x: sx, y: sy };
+  }
+
+  // Lighting palettes keeping bright, readable daylight / warm scenes.
+  const LIGHTINGS = {
+    morning_warm: {
+      skyTop: "#7DC4EA", skyBot: "#E8F6FF",
+      sunTint: "rgba(255, 240, 200, 0.14)",
+      grassTop: "#7FC165", grassSide: "#5E9A46",
+      road: "#525A66", sidewalk: "#DDD5C4",
+      shadowAlpha: 0.24, windowGlow: false,
+    },
+    day_clear: {
+      skyTop: "#5BB2E8", skyBot: "#DDF1FC",
+      sunTint: "rgba(255, 250, 230, 0.08)",
+      grassTop: "#77BA5C", grassSide: "#56903E",
+      road: "#4D5561", sidewalk: "#E1DACB",
+      shadowAlpha: 0.22, windowGlow: false,
+    },
+    golden_afternoon: {
+      skyTop: "#6DA1D4", skyBot: "#F7D39B",
+      sunTint: "rgba(255, 195, 110, 0.18)",
+      grassTop: "#89B959", grassSide: "#668F3C",
+      road: "#54525B", sidewalk: "#E4CFAD",
+      shadowAlpha: 0.28, windowGlow: false,
+    },
+    dusk_amber: {
+      skyTop: "#364571", skyBot: "#E99D73",
+      sunTint: "rgba(255, 145, 95, 0.16)",
+      grassTop: "#5A8E54", grassSide: "#416A3C",
+      road: "#3E4352", sidewalk: "#BCAE9F",
+      shadowAlpha: 0.30, windowGlow: true,
+    },
+    night_warm_lamps: {
+      skyTop: "#1B2542", skyBot: "#374972",
+      sunTint: "rgba(255, 205, 130, 0.07)",
+      grassTop: "#3B6644", grassSide: "#294930",
+      road: "#2D3342", sidewalk: "#8D8882",
+      shadowAlpha: 0.35, windowGlow: true,
+    },
+  };
+
+  function drawIsoBox(wx, wy, wz, dx, dy, dz, colors, cam, stroke = "#2E2924", lw = 1.5) {
+    const p = (x, y, z) => isoProject(wx + x, wy + y, wz + z, cam);
+    const t0 = p(0, 0, dz), t1 = p(dx, 0, dz), t2 = p(dx, dy, dz), t3 = p(0, dy, dz);
+    const b1 = p(dx, 0, 0), b2 = p(dx, dy, 0), b3 = p(0, dy, 0);
+
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = Math.max(0.8, lw * cam.zoom * 0.8);
+
+    // Top face
+    ctx.fillStyle = colors.top;
+    ctx.beginPath();
+    ctx.moveTo(t0.x, t0.y); ctx.lineTo(t1.x, t1.y); ctx.lineTo(t2.x, t2.y); ctx.lineTo(t3.x, t3.y);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Right face (+x)
+    ctx.fillStyle = colors.right;
+    ctx.beginPath();
+    ctx.moveTo(t1.x, t1.y); ctx.lineTo(t2.x, t2.y); ctx.lineTo(b2.x, b2.y); ctx.lineTo(b1.x, b1.y);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Left face (+y)
+    ctx.fillStyle = colors.left;
+    ctx.beginPath();
+    ctx.moveTo(t3.x, t3.y); ctx.lineTo(t2.x, t2.y); ctx.lineTo(b2.x, b2.y); ctx.lineTo(b3.x, b3.y);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+
+  function drawIsoEllipse(wx, wy, wz, rx, ry, color, cam, alpha = 1) {
+    const c = isoProject(wx, wy, wz, cam);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, rx * ISO_X * cam.zoom, ry * ISO_Y * cam.zoom, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawCloud(x, y, s, alpha = 0.72) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath();
+    ctx.arc(x, y, 28 * s, 0, Math.PI * 2);
+    ctx.arc(x + 26 * s, y - 10 * s, 24 * s, 0, Math.PI * 2);
+    ctx.arc(x + 54 * s, y, 26 * s, 0, Math.PI * 2);
+    ctx.arc(x + 26 * s, y + 6 * s, 24 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawTree(wx, wy, scale, cam, t) {
+    const sway = Math.sin(t * 1.4 + wx * 2.1 + wy) * 0.04;
+    // Contact shadow
+    drawIsoEllipse(wx + 0.12, wy + 0.08, 0.02, 0.65 * scale, 0.55 * scale, "#1E2D18", cam, 0.22);
+    // Trunk
+    drawIsoBox(wx - 0.11 * scale, wy - 0.11 * scale, 0, 0.22 * scale, 0.22 * scale, 0.9 * scale, {
+      top: "#8C5B38", left: "#754829", right: "#5F391F"
+    }, cam, "#3D2616", 1.1);
+    // Layered rounded foliage
+    const c = isoProject(wx + sway, wy, 1.25 * scale, cam);
+    const r = 46 * scale * cam.zoom;
+    ctx.save();
+    ctx.fillStyle = "#3E8B41";
+    ctx.beginPath(); ctx.arc(c.x - r * 0.35, c.y + r * 0.1, r * 0.62, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#4DA04B";
+    ctx.beginPath(); ctx.arc(c.x + r * 0.36, c.y + r * 0.08, r * 0.58, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#62B957";
+    ctx.beginPath(); ctx.arc(c.x, c.y - r * 0.25, r * 0.72, 0, Math.PI * 2); ctx.fill();
+    // Soft highlight
+    ctx.fillStyle = "#8ED874";
+    ctx.beginPath(); ctx.arc(c.x - r * 0.22, c.y - r * 0.45, r * 0.34, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawStreetLamp(wx, wy, cam, lit) {
+    drawIsoEllipse(wx, wy, 0.02, 0.25, 0.22, "#1A1E24", cam, 0.22);
+    drawIsoBox(wx - 0.05, wy - 0.05, 0, 0.1, 0.1, 2.5, {
+      top: "#55606C", left: "#3E4752", right: "#2E353E"
+    }, cam, "#1F242B", 1);
+    const top = isoProject(wx, wy, 2.6, cam);
+    if (lit) {
+      const grad = ctx.createRadialGradient(top.x, top.y, 4, top.x, top.y, 75 * cam.zoom);
+      grad.addColorStop(0, "rgba(255, 232, 145, 0.65)");
+      grad.addColorStop(1, "rgba(255, 220, 120, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(top.x, top.y, 75 * cam.zoom, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = lit ? "#FFF2A6" : "#DCE6EF";
+    ctx.strokeStyle = "#2D343B";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(top.x, top.y, 12 * cam.zoom, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+
+  function drawEnvironmentBase(light, cam, cutawayAmount, pipeState, t) {
+    // Ground island block
+    drawIsoBox(-5.2, -4.6, -1.3, 10.6, 9.2, 1.3, {
+      top: light.grassTop, left: "#8E6240", right: "#6E4A2E"
+    }, cam, "#3D2A1C", 2);
+
+    // Speckled earth layers on front edges for diorama feel
+    for (let i = 0; i < 24; i++) {
+      const rx = -4.8 + ((i * 1.93) % 9.6);
+      const rz = -0.35 - ((i * 0.41) % 0.8);
+      const pt = isoProject(rx, 4.6, rz, cam);
+      ctx.fillStyle = i % 2 === 0 ? "#6C462A" : "#A67752";
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, (4 + (i % 3) * 2) * cam.zoom, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Asphalt road along front (wy = 2.0 .. 4.1)
+    drawIsoBox(-5.2, 2.05, 0.0, 10.6, 1.95, 0.06, {
+      top: light.road, left: "#3E4550", right: "#333942"
+    }, cam, "#2A3038", 1.2);
+    // White dashed lane line
+    for (let x = -4.5; x < 4.8; x += 1.5) {
+      drawIsoBox(x, 2.98, 0.065, 0.78, 0.1, 0.01, {
+        top: "#F3F4F6", left: "#E5E7EB", right: "#D1D5DB"
+      }, cam, "#F3F4F6", 0.4);
+    }
+
+    // Sidewalk slab (split if cutaway reveal is active so underground pipe shows!)
+    if (cutawayAmount < 0.05) {
+      drawIsoBox(-4.8, -0.35, 0.0, 9.8, 2.4, 0.18, {
+        top: light.sidewalk, left: "#BDB3A2", right: "#A39988"
+      }, cam, "#6E655A", 1.2);
+    } else {
+      // Left intact sidewalk
+      drawIsoBox(-4.8, -0.35, 0.0, 4.9, 2.4, 0.18, {
+        top: light.sidewalk, left: "#BDB3A2", right: "#A39988"
+      }, cam, "#6E655A", 1.2);
+      // Right intact sidewalk
+      drawIsoBox(2.8, -0.35, 0.0, 2.2, 2.4, 0.18, {
+        top: light.sidewalk, left: "#BDB3A2", right: "#A39988"
+      }, cam, "#6E655A", 1.2);
+      // Back rim behind pit
+      drawIsoBox(0.1, -0.35, 0.0, 2.7, 0.55, 0.18, {
+        top: light.sidewalk, left: "#BDB3A2", right: "#A39988"
+      }, cam, "#6E655A", 1.2);
+
+      // Underground cutaway pit (layered soil + blue pipe + valve!)
+      drawIsoBox(0.1, 0.2, -0.95, 2.7, 1.85, 0.95, {
+        top: "#5E3E26", left: "#4A2E1A", right: "#3B2413"
+      }, cam, "#2A180C", 1.4);
+
+      // Subsoil speckles inside pit
+      for (let i = 0; i < 16; i++) {
+        const px = 0.28 + ((i * 0.53) % 2.3);
+        const py = 0.45 + ((i * 0.37) % 1.35);
+        drawIsoEllipse(px, py, -0.02, 0.08, 0.06, i % 2 === 0 ? "#8C603B" : "#442916", cam, 0.75);
+      }
+
+      // Blue water pipe running horizontally under the sidewalk
+      drawIsoBox(0.1, 0.92, -0.45, 2.7, 0.26, 0.24, {
+        top: "#3D9BE9", left: "#2876B8", right: "#1E5D94"
+      }, cam, "#163B5C", 1.3);
+
+      // Animated flow dashes inside pipe
+      const flowSpeed = pipeState === "fixed" ? 1.8 : 0.7;
+      for (let i = 0; i < 4; i++) {
+        const fx = 0.2 + ((i * 0.68 + t * flowSpeed) % 2.45);
+        drawIsoBox(fx, 0.98, -0.205, 0.22, 0.14, 0.02, {
+          top: "#A9E2FF", left: "#A9E2FF", right: "#A9E2FF"
+        }, cam, "#A9E2FF", 0.2);
+      }
+
+      // Brass valve collar in center of pipe
+      const valveColor = pipeState === "fixed"
+        ? { top: "#5BD17A", left: "#3AA356", right: "#2D8043" }
+        : { top: "#F5B841", left: "#C98D1E", right: "#9E6D14" };
+      drawIsoBox(1.22, 0.84, -0.48, 0.46, 0.42, 0.38, valveColor, cam, "#3D2B0D", 1.3);
+
+      // Measurement callout arrow ("PIPA 40 CM")
+      const l1 = isoProject(0.3, 1.85, -0.1, cam);
+      const l2 = isoProject(2.55, 1.85, -0.1, cam);
+      ctx.save();
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 3 * cam.zoom * 0.8;
+      ctx.beginPath(); ctx.moveTo(l1.x, l1.y); ctx.lineTo(l2.x, l2.y); ctx.stroke();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `bold ${Math.round(18 * cam.zoom)}px DejaVu Sans, Arial`;
+      ctx.textAlign = "center";
+      ctx.fillText("PIPA 40 CM", (l1.x + l2.x) / 2, (l1.y + l2.y) / 2 - 8);
+      ctx.restore();
+    }
+
+    // Main Warung Kopi building (warm cream walls, brick roof, wood counter)
+    const wallColors = { top: "#F5E9CE", left: "#EBDAB4", right: "#D6C39A" };
+    drawIsoBox(-3.6, -3.55, 0.18, 4.1, 3.0, 2.45, wallColors, cam, "#4D3B2B", 2);
+
+    // Roof base + slanted brick-red awning
+    drawIsoBox(-3.82, -3.72, 2.63, 4.55, 3.35, 0.28, {
+      top: "#D85B43", left: "#BA4430", right: "#9B3624"
+    }, cam, "#541E14", 2);
+    drawIsoBox(-3.65, -0.45, 2.02, 4.15, 0.95, 0.18, {
+      top: "#E06A4E", left: "#C44D36", right: "#A33E2B"
+    }, cam, "#541E14", 1.5);
+
+    // Striped awning accents
+    for (let sx = -3.45; sx < 0.35; sx += 0.72) {
+      drawIsoBox(sx, -0.43, 2.205, 0.34, 0.91, 0.02, {
+        top: "#FFF5DE", left: "#F2E2BE", right: "#E5D3AD"
+      }, cam, "#A33E2B", 0.5);
+    }
+
+    // Signboard: "WARUNG KOPI"
+    const sA = isoProject(-2.95, -0.42, 2.44, cam);
+    const sB = isoProject(-0.35, -0.42, 2.44, cam);
+    ctx.save();
+    const angle = Math.atan2(sB.y - sA.y, sB.x - sA.x);
+    ctx.translate((sA.x + sB.x) / 2, (sA.y + sB.y) / 2);
+    ctx.rotate(angle);
+    ctx.fillStyle = "#3E281B";
+    ctx.strokeStyle = "#F5C451";
+    ctx.lineWidth = 3;
+    const sw = Math.hypot(sB.x - sA.x, sB.y - sA.y) * 0.98;
+    ctx.fillRect(-sw / 2, -16 * cam.zoom, sw, 32 * cam.zoom);
+    ctx.strokeRect(-sw / 2, -16 * cam.zoom, sw, 32 * cam.zoom);
+    ctx.fillStyle = "#FFF4CE";
+    ctx.font = `bold ${Math.round(16 * cam.zoom)}px DejaVu Sans, Arial`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("WARUNG KOPI", 0, 1);
+    ctx.restore();
+
+    // Window on right side wall
+    const wGlow = light.windowGlow ? "#FFD97A" : "#8AD0F0";
+    drawIsoBox(0.51, -2.6, 1.15, 0.06, 1.25, 0.95, {
+      top: wGlow, left: wGlow, right: light.windowGlow ? "#F7C24E" : "#70BCE0"
+    }, cam, "#5C4028", 1.5);
+
+    // Outdoor wooden service counter in front of Warung
+    drawIsoBox(-3.15, -0.25, 0.18, 2.05, 0.72, 0.92, {
+      top: "#A66A3F", left: "#85522E", right: "#6B4023"
+    }, cam, "#3D2414", 1.5);
+
+    // Cozy neighboring house to the right for living diorama density
+    drawIsoBox(1.85, -3.5, 0.18, 2.55, 2.35, 2.15, {
+      top: "#F8EED8", left: "#E4D3B6", right: "#CEBD9F"
+    }, cam, "#4D3B2B", 1.8);
+    drawIsoBox(1.68, -3.66, 2.33, 2.9, 2.68, 0.34, {
+      top: "#5986B5", left: "#416A96", right: "#34567A"
+    }, cam, "#233952", 1.8);
+
+    // Door of neighboring house
+    drawIsoBox(2.5, -1.14, 0.18, 0.72, 0.06, 1.35, {
+      top: "#7D4E2F", left: "#693F24", right: "#57321C"
+    }, cam, "#382011", 1.3);
+
+    // Wooden bench near sidewalk
+    drawIsoBox(2.75, 0.75, 0.18, 1.35, 0.45, 0.42, {
+      top: "#B57948", left: "#915E36", right: "#754B2A"
+    }, cam, "#3D2414", 1.2);
+
+    // Decorative potted plant near warung corner
+    drawIsoBox(-0.6, -0.15, 0.18, 0.36, 0.36, 0.32, {
+      top: "#C86747", left: "#A85035", right: "#873E29"
+    }, cam, "#4D2315", 1);
+    drawIsoEllipse(-0.42, 0.03, 0.72, 0.28, 0.24, "#4BA84F", cam, 0.95);
+
+    // Trees & street lamp
+    drawTree(-4.45, -1.45, 1.15, cam, t);
+    drawTree(4.35, -1.8, 1.0, cam, t);
+    drawTree(-4.35, 1.25, 0.8, cam, t);
+    drawStreetLamp(3.85, 1.55, cam, light.windowGlow);
+  }
+
+  function drawDoorProp(prop, state, cam) {
+    const [wx, wy] = prop.position;
+    const isOpen = state === "open";
+    const swing = isOpen ? 0.65 : 0.0;
+    // Door frame anchored to warung front wall
+    drawIsoBox(wx - 0.38, wy - 0.06, 0.18, 0.76, 0.14, 1.62, {
+      top: "#4B2E1B", left: "#3D2516", right: "#2E1C10"
+    }, cam, "#23150C", 1.2);
+    // Door leaf swings open
+    const dx = isOpen ? 0.16 : 0.68;
+    const dy = isOpen ? 0.66 : 0.1;
+    drawIsoBox(wx - 0.34, wy - 0.02 + swing * 0.12, 0.22, dx, dy, 1.52, {
+      top: "#9B6239", left: "#804F2D", right: "#6B4124"
+    }, cam, "#3B2212", 1.3);
+    // Brass doorknob
+    const knob = isoProject(wx - 0.34 + dx * 0.82, wy + dy * 0.82, 0.9, cam);
+    ctx.fillStyle = "#F5C451";
+    ctx.beginPath(); ctx.arc(knob.x, knob.y, 4.5 * cam.zoom, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function drawWaterLeak(wx, wy, wz, active, fixed, cam, t) {
+    if (active) {
+      // Growing puddle on sidewalk edge
+      const pulse = 0.6 + 0.1 * Math.sin(t * 5);
+      drawIsoEllipse(wx, wy + 0.25, 0.19, 0.68 * pulse, 0.45 * pulse, "#3DA9FC", cam, 0.75);
+      drawIsoEllipse(wx - 0.1, wy + 0.22, 0.20, 0.38 * pulse, 0.22 * pulse, "#A2DBFF", cam, 0.65);
+      // Dynamic spray droplets
+      for (let i = 0; i < 10; i++) {
+        const phase = ((t * 2.8 + i * 0.31) % 1.0);
+        const angle = (i / 10) * Math.PI * 2 + t * 0.8;
+        const spread = phase * 0.55;
+        const height = Math.sin(phase * Math.PI) * 0.78;
+        const p = isoProject(
+          wx + Math.cos(angle) * spread,
+          wy + Math.sin(angle) * spread * 0.6,
+          wz + height,
+          cam
+        );
+        ctx.fillStyle = "#7AD0FF";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, (5.5 - phase * 2.5) * cam.zoom, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (fixed) {
+      // Clean sparkle ring around fixed valve
+      for (let i = 0; i < 4; i++) {
+        const ang = t * 2.0 + (i * Math.PI) / 2;
+        const p = isoProject(wx + Math.cos(ang) * 0.26, wy + Math.sin(ang) * 0.18, wz + 0.35 + Math.sin(t * 4 + i) * 0.08, cam);
+        ctx.fillStyle = "#FFF199";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 5 * cam.zoom, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawWorldProp(prop, st, cam, t, heldByMap) {
+    // Held props are drawn directly attached to the character's hand.
+    if (heldByMap[prop.id]) return;
+
+    if (prop.kind === "door") {
+      drawDoorProp(st, st.state, cam);
+      return;
+    }
+    if (prop.kind === "pipe_valve") {
+      const [wx, wy] = st.position;
+      const leaking = st.state === "leaking";
+      const fixed = st.state === "fixed";
+      drawWaterLeak(wx, wy, 0.08, leaking, fixed, cam, t);
+      return;
+    }
+
+    const [wx, wy] = st.position;
+    const z = st.ground_z ?? 0.18;
+    if (prop.kind === "kettle") {
+      drawIsoEllipse(wx, wy, z + 0.01, 0.22, 0.18, "#1E1A16", cam, 0.22);
+      drawIsoBox(wx - 0.16, wy - 0.14, z, 0.32, 0.28, 0.34, {
+        top: "#E2E8F0", left: "#B8C4D4", right: "#94A3B8"
+      }, cam, "#334155", 1.2);
+      // Warm steam rising if hot
+      if (st.state === "hot" || st.state === "pouring") {
+        for (let i = 0; i < 3; i++) {
+          const sp = ((t * 1.3 + i * 0.33) % 1);
+          const p = isoProject(wx + Math.sin(t * 2 + i) * 0.06, wy, z + 0.45 + sp * 0.65, cam);
+          ctx.save();
+          ctx.globalAlpha = (1 - sp) * 0.6;
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath(); ctx.arc(p.x, p.y, (7 + sp * 7) * cam.zoom, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      }
+    } else if (prop.kind === "cup") {
+      drawIsoEllipse(wx, wy, z + 0.01, 0.13, 0.11, "#1E1A16", cam, 0.2);
+      drawIsoBox(wx - 0.1, wy - 0.09, z, 0.2, 0.18, 0.22, {
+        top: st.state === "filled" ? "#6F4E37" : "#FFFFFF",
+        left: "#F8FAFC", right: "#CBD5E1"
+      }, cam, "#334155", 1.1);
+      if (st.state === "filled") {
+        for (let i = 0; i < 2; i++) {
+          const sp = ((t * 1.1 + i * 0.5) % 1);
+          const p = isoProject(wx, wy, z + 0.3 + sp * 0.4, cam);
+          ctx.save();
+          ctx.globalAlpha = (1 - sp) * 0.5;
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath(); ctx.arc(p.x, p.y, (4 + sp * 4) * cam.zoom, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      }
+    } else if (prop.kind === "wrench") {
+      drawIsoBox(wx - 0.2, wy - 0.06, z, 0.4, 0.12, 0.08, {
+        top: "#CBD5E1", left: "#94A3B8", right: "#64748B"
+      }, cam, "#1E293B", 1.1);
+    }
+  }
+
+  function drawHeldProp(kind, hx, hy, scale, angleRad, pouring, t) {
+    ctx.save();
+    ctx.translate(hx, hy);
+    ctx.rotate(angleRad);
+    if (kind === "kettle") {
+      ctx.fillStyle = "#B8C4D4";
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-14 * scale, -14 * scale, 28 * scale, 24 * scale, 6 * scale);
+      ctx.fill(); ctx.stroke();
+      // Spout
+      ctx.beginPath();
+      ctx.moveTo(12 * scale, -4 * scale);
+      ctx.lineTo(24 * scale, -12 * scale);
+      ctx.lineTo(22 * scale, -2 * scale);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Pouring coffee stream!
+      if (pouring) {
+        ctx.restore();
+        ctx.save();
+        ctx.strokeStyle = "#6F4E37";
+        ctx.lineWidth = 5 * scale;
+        ctx.beginPath();
+        const wobble = Math.sin(t * 24) * 2 * scale;
+        ctx.moveTo(hx + 22 * scale, hy + 4 * scale);
+        ctx.quadraticCurveTo(hx + 28 * scale + wobble, hy + 26 * scale, hx + 20 * scale, hy + 52 * scale);
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+    } else if (kind === "cup") {
+      ctx.fillStyle = "#FFFFFF";
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-9 * scale, -12 * scale, 18 * scale, 20 * scale, 4 * scale);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#6F4E37";
+      ctx.fillRect(-7 * scale, -10 * scale, 14 * scale, 5 * scale);
+    } else if (kind === "wrench") {
+      ctx.fillStyle = "#CBD5E1";
+      ctx.strokeStyle = "#1E293B";
+      ctx.lineWidth = 2;
+      ctx.fillRect(-4 * scale, -24 * scale, 8 * scale, 32 * scale);
+      ctx.strokeRect(-4 * scale, -24 * scale, 8 * scale, 32 * scale);
+      ctx.beginPath();
+      ctx.arc(0, -24 * scale, 9 * scale, 0.4, Math.PI * 2 - 0.4);
+      ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawReactionCue(cue, x, y, s, progress) {
+    if (!cue) return;
+    const pop = easeOutBack(clamp(progress * 3.0, 0, 1));
+    ctx.save();
+    ctx.translate(x, y - pop * 18 * s);
+    ctx.scale(pop, pop);
+    if (cue === "exclamation") {
+      ctx.fillStyle = "#EF4444";
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, 18 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `bold ${Math.round(24 * s)}px DejaVu Sans, Arial`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("!", 0, 1);
+    } else if (cue === "sparkle") {
+      ctx.fillStyle = "#FACC15";
+      ctx.strokeStyle = "#713F12";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const r = i % 2 === 0 ? 18 * s : 7 * s;
+        const a = (i * Math.PI) / 4;
+        const px = Math.cos(a) * r, py = Math.sin(a) * r;
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (cue === "sweat") {
+      ctx.fillStyle = "#38BDF8";
+      ctx.strokeStyle = "#0C4A6E";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -16 * s);
+      ctx.quadraticCurveTo(14 * s, 2 * s, 0, 14 * s);
+      ctx.quadraticCurveTo(-14 * s, 2 * s, 0, -16 * s);
+      ctx.fill(); ctx.stroke();
+    } else if (cue === "heart") {
+      ctx.fillStyle = "#F43F5E";
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(-7 * s, -4 * s, 8 * s, 0, Math.PI * 2);
+      ctx.arc(7 * s, -4 * s, 8 * s, 0, Math.PI * 2);
+      ctx.moveTo(-14 * s, -1 * s);
+      ctx.lineTo(0, 16 * s);
+      ctx.lineTo(14 * s, -1 * s);
+      ctx.fill(); ctx.stroke();
+    } else if (cue === "check") {
+      ctx.fillStyle = "#22C55E";
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, 17 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-8 * s, 1 * s); ctx.lineTo(-2 * s, 8 * s); ctx.lineTo(9 * s, -6 * s);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawCharacter(charDef, state, action, propKinds, cam, t, beatLocalT) {
+    const s = cam.zoom * 1.12;
+    const [wx, wy] = state.position;
+    const groundZ = state.ground_z ?? 0.18;
+    const footPt = isoProject(wx, wy, groundZ, cam);
+
+    const verb = action ? action.verb : "idle_breathe";
+    const facing = state.facing || 1;
+    const isMoving = verb === "walk_to" || verb === "run_to" || verb === "carry_to";
+    const style = charDef.style || {};
+    const skin = style.skin || "#E5B289";
+    const shirt = style.shirt || "#2E6F9E";
+    const pants = style.pants || "#3B4252";
+    const apron = style.apron || null;
+    const hat = style.hat || null;
+    const headscarf = style.headscarf || null;
+    const hair = style.hair || "#2D221E";
+
+    // Contact shadow anchored directly on ground plane (zero floating!).
+    const shadowScale = verb === "react_surprised" ? 0.85 : 1.0;
+    drawIsoEllipse(wx, wy, groundZ + 0.01, 0.34 * shadowScale, 0.24 * shadowScale, "#14181F", cam, 0.30);
+
+    // Cycle & kinematics
+    const walkPhase = isMoving ? t * (verb === "run_to" ? 14 : 9.5) : 0;
+    const legSwing = isMoving ? Math.sin(walkPhase) * 14 : 0;
+    const hipBob = isMoving ? Math.abs(Math.sin(walkPhase)) * 7 : Math.sin(t * 2.8 + wx) * 1.8;
+
+    // Squash & stretch / reaction bounce
+    let jumpY = 0;
+    let torsoLean = isMoving ? facing * 0.1 : 0;
+    let scaleX = 1.0, scaleY = 1.0;
+    if (verb === "react_surprised") {
+      const p = clamp(beatLocalT * 1.8, 0, 1);
+      jumpY = Math.sin(p * Math.PI) * 24;
+      scaleX = 1 - Math.sin(p * Math.PI) * 0.08;
+      scaleY = 1 + Math.sin(p * Math.PI) * 0.1;
+    } else if (verb === "react_happy" || verb === "cheer") {
+      jumpY = Math.abs(Math.sin(t * 7.5)) * 12;
+    } else if (verb === "inspect" || verb === "fix") {
+      torsoLean = facing * 0.24;
+    } else if (verb === "pour") {
+      torsoLean = facing * 0.14;
+    }
+
+    const x = footPt.x;
+    const y = footPt.y - (hipBob + jumpY) * s;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scaleX, scaleY);
+
+    // Legs (with alternating walk cycle)
+    const drawLeg = (ox, swingDeg) => {
+      ctx.save();
+      ctx.translate(ox * s, -28 * s);
+      ctx.rotate((swingDeg * Math.PI) / 180);
+      ctx.fillStyle = pants;
+      ctx.strokeStyle = "#1E242B";
+      ctx.lineWidth = 2.2 * s;
+      ctx.beginPath();
+      ctx.roundRect(-6.5 * s, 0, 13 * s, 26 * s, 5 * s);
+      ctx.fill(); ctx.stroke();
+      // Shoe
+      ctx.fillStyle = "#2F2622";
+      ctx.beginPath();
+      ctx.ellipse(facing * 3 * s, 27 * s, 8.5 * s, 4.5 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+    drawLeg(-7, -legSwing);
+    drawLeg(7, legSwing);
+
+    // Torso group
+    ctx.save();
+    ctx.translate(0, -30 * s);
+    ctx.rotate(torsoLean);
+
+    // Torso
+    ctx.fillStyle = shirt;
+    ctx.strokeStyle = "#1E242B";
+    ctx.lineWidth = 2.4 * s;
+    ctx.beginPath();
+    ctx.roundRect(-17 * s, -36 * s, 34 * s, 40 * s, 10 * s);
+    ctx.fill(); ctx.stroke();
+
+    // Apron for barista/warung owner
+    if (apron) {
+      ctx.fillStyle = apron;
+      ctx.beginPath();
+      ctx.roundRect(-13 * s, -24 * s, 26 * s, 30 * s, 5 * s);
+      ctx.fill(); ctx.stroke();
+    }
+
+    // Back & front arms (articulated shoulder -> hand)
+    const armAngles = (() => {
+      switch (verb) {
+        case "wave": return { back: 0.15, front: -2.2 + Math.sin(t * 10) * 0.45 };
+        case "point_at": return { back: 0.1, front: -1.35 * facing };
+        case "open_door": return { back: 0.2, front: -1.1 * facing };
+        case "pick_up": return { back: 0.3, front: -0.65 * facing + Math.sin(t * 4) * 0.12 };
+        case "hold":
+        case "carry_to": return { back: -0.5 * facing, front: -0.75 * facing };
+        case "pour": return { back: 0.15, front: -1.15 * facing + Math.sin(t * 3) * 0.08 };
+        case "fix": return { back: -0.5 * facing, front: -0.95 * facing + Math.sin(t * 11) * 0.35 };
+        case "inspect": return { back: 0.2, front: -1.05 * facing };
+        case "cheer": return { back: -2.4, front: -2.4 };
+        case "react_surprised": return { back: -1.9, front: -1.9 };
+        case "sip_drink": return { back: 0.1, front: -1.65 * facing };
+        case "hand_over": return { back: 0.1, front: -1.05 * facing };
+        default: {
+          const swing = isMoving ? Math.sin(walkPhase) * 0.55 : Math.sin(t * 2.2) * 0.08;
+          return { back: -swing, front: swing };
+        }
+      }
+    })();
+
+    let frontHandPos = { x: 0, y: 0 };
+    const drawArm = (ox, angle, isFront) => {
+      ctx.save();
+      ctx.translate(ox * s, -30 * s);
+      ctx.rotate(angle);
+      ctx.fillStyle = shirt;
+      ctx.strokeStyle = "#1E242B";
+      ctx.lineWidth = 2.2 * s;
+      ctx.beginPath();
+      ctx.roundRect(-5.5 * s, 0, 11 * s, 26 * s, 5 * s);
+      ctx.fill(); ctx.stroke();
+      // Hand
+      ctx.fillStyle = skin;
+      ctx.beginPath();
+      ctx.arc(0, 27 * s, 5.5 * s, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      if (isFront) {
+        const hx = Math.sin(-angle) * 27 * s + ox * s;
+        const hy = Math.cos(-angle) * 27 * s - 30 * s;
+        frontHandPos = { x: hx, y: hy };
+      }
+      ctx.restore();
+    };
+
+    drawArm(-18 * facing, armAngles.back, false);
+
+    // Head
+    const nod = verb === "nod" ? Math.sin(t * 9) * 0.18 : 0;
+    const shake = verb === "head_shake" ? Math.sin(t * 10) * 5 * s : 0;
+    ctx.save();
+    ctx.translate(shake, -56 * s);
+    ctx.rotate(nod);
+
+    if (headscarf) {
+      ctx.fillStyle = headscarf;
+      ctx.strokeStyle = "#1E242B";
+      ctx.lineWidth = 2.4 * s;
+      ctx.beginPath();
+      ctx.arc(0, 2 * s, 22 * s, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+
+    // Face
+    ctx.fillStyle = skin;
+    ctx.strokeStyle = "#1E242B";
+    ctx.lineWidth = 2.4 * s;
+    ctx.beginPath();
+    ctx.arc(0, 0, 19 * s, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    // Hair or peci/cap
+    if (hat) {
+      ctx.fillStyle = hat;
+      ctx.beginPath();
+      ctx.roundRect(-17 * s, -22 * s, 34 * s, 12 * s, 4 * s);
+      ctx.fill(); ctx.stroke();
+    } else if (!headscarf) {
+      ctx.fillStyle = hair;
+      ctx.beginPath();
+      ctx.arc(0, -6 * s, 18 * s, Math.PI, 0);
+      ctx.fill(); ctx.stroke();
+    }
+
+    // Facial expressions
+    const expr = state.expression || "neutral";
+    const blink = (Math.floor(t * 1.1 + wx) % 4 === 0 && (t * 1.1 + wx) % 1 < 0.09);
+    const eyeXOff = facing * 3.5 * s;
+
+    // Eyes
+    ctx.fillStyle = "#1E242B";
+    ctx.strokeStyle = "#1E242B";
+    ctx.lineWidth = 2.2 * s;
+    if (blink) {
+      ctx.beginPath();
+      ctx.moveTo(eyeXOff - 8 * s, -2 * s); ctx.lineTo(eyeXOff - 2 * s, -2 * s);
+      ctx.moveTo(eyeXOff + 2 * s, -2 * s); ctx.lineTo(eyeXOff + 8 * s, -2 * s);
+      ctx.stroke();
+    } else if (expr === "surprised" || expr === "excited") {
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.arc(eyeXOff - 5.5 * s, -2 * s, 4.2 * s, 0, Math.PI * 2);
+      ctx.arc(eyeXOff + 5.5 * s, -2 * s, 4.2 * s, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#1E242B";
+      ctx.beginPath();
+      ctx.arc(eyeXOff - 5.5 * s, -2 * s, 2.0 * s, 0, Math.PI * 2);
+      ctx.arc(eyeXOff + 5.5 * s, -2 * s, 2.0 * s, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (expr === "happy" || expr === "relieved" || expr === "proud") {
+      ctx.beginPath();
+      ctx.arc(eyeXOff - 5.5 * s, -1 * s, 3.6 * s, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(eyeXOff + 5.5 * s, -1 * s, 3.6 * s, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(eyeXOff - 5.5 * s, -2 * s, 2.6 * s, 0, Math.PI * 2);
+      ctx.arc(eyeXOff + 5.5 * s, -2 * s, 2.6 * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Eyebrows
+    ctx.lineWidth = 2.0 * s;
+    const browTilt = expr === "worried" ? 3 : expr === "focused" ? -2.5 : expr === "surprised" ? -5 : 0;
+    ctx.beginPath();
+    ctx.moveTo(eyeXOff - 9 * s, -8.5 * s + browTilt * s * 0.4);
+    ctx.lineTo(eyeXOff - 2 * s, -8.5 * s - browTilt * s * 0.5);
+    ctx.moveTo(eyeXOff + 2 * s, -8.5 * s - browTilt * s * 0.5);
+    ctx.lineTo(eyeXOff + 9 * s, -8.5 * s + browTilt * s * 0.4);
+    ctx.stroke();
+
+    // Mouth (supports talking animation synced to beat)
+    const mouthTalk = action && action.talking ? Math.abs(Math.sin(t * 14)) * 3.5 : 0;
+    if (expr === "surprised") {
+      ctx.fillStyle = "#5C1E24";
+      ctx.beginPath(); ctx.ellipse(eyeXOff, 7.5 * s, 4.2 * s, 5.2 * s, 0, 0, Math.PI * 2); ctx.fill();
+    } else if (expr === "happy" || expr === "excited" || expr === "relieved" || expr === "proud") {
+      ctx.beginPath();
+      ctx.arc(eyeXOff, 4 * s, 6.2 * s, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+    } else if (expr === "worried" || expr === "sad") {
+      ctx.beginPath();
+      ctx.arc(eyeXOff, 11 * s, 5.5 * s, 1.15 * Math.PI, 1.85 * Math.PI);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.ellipse(eyeXOff, 7.5 * s, 4.5 * s, (1.5 + mouthTalk) * s, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.restore(); // end head
+
+    // Front arm & attached prop
+    drawArm(18 * facing, armAngles.front, true);
+    if (state.held_prop_id && propKinds[state.held_prop_id]) {
+      const tilt = verb === "pour" ? 0.85 : verb === "fix" ? Math.sin(t * 11) * 0.35 : 0;
+      drawHeldProp(
+        propKinds[state.held_prop_id],
+        frontHandPos.x,
+        frontHandPos.y,
+        s * 0.88,
+        tilt * facing,
+        verb === "pour",
+        t
+      );
+    }
+
+    ctx.restore(); // end torso
+    ctx.restore(); // end char
+
+    // Reaction cue badge floating cleanly above head
+    if (action && action.reaction_cue) {
+      drawReactionCue(action.reaction_cue, x + 28 * s, y - 106 * s, s, beatLocalT);
+    }
+  }
+
+  function drawSubtitle(text, keywords, w, h) {
+    if (!text) return;
+    const kwSet = new Set((keywords || []).map(k => k.toLowerCase().replace(/[^a-z0-9]/g, "")));
+    const maxWidth = w * 0.84;
+    const fontSize = Math.round(h * 0.029);
+    const lineHeight = fontSize * 1.32;
+
+    ctx.save();
+    ctx.font = `900 ${fontSize}px DejaVu Sans, Arial, sans-serif`;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+
+    // Word wrap
+    const words = text.split(/\s+/);
+    const lines = [];
+    let current = [];
+    for (const word of words) {
+      const test = [...current, word].join(" ");
+      if (ctx.measureText(test).width > maxWidth && current.length > 0) {
+        lines.push(current);
+        current = [word];
+      } else {
+        current.push(word);
+      }
+    }
+    if (current.length) lines.push(current);
+
+    const boxH = lines.length * lineHeight + 28;
+    const boxY = h * 0.785;
+    const baseY = boxY - ((lines.length - 1) * lineHeight) / 2;
+
+    // Subtle dark pill backdrop for high readability on phones
+    ctx.fillStyle = "rgba(15, 23, 42, 0.52)";
+    ctx.beginPath();
+    ctx.roundRect(w * 0.06, boxY - boxH / 2, w * 0.88, boxH, 22);
+    ctx.fill();
+
+    lines.forEach((lineWords, li) => {
+      const ly = baseY + li * lineHeight;
+      const fullLine = lineWords.join(" ");
+      let cursorX = w / 2 - ctx.measureText(fullLine).width / 2;
+      ctx.textAlign = "left";
+      lineWords.forEach((word, wi) => {
+        const clean = word.toLowerCase().replace(/[^a-z0-9]/g, "");
+        const isKw = kwSet.has(clean);
+        const token = wi < lineWords.length - 1 ? word + " " : word;
+        ctx.lineWidth = Math.max(4, fontSize * 0.14);
+        ctx.strokeStyle = "#0F172A";
+        ctx.strokeText(token, cursorX, ly);
+        ctx.fillStyle = isKw ? "#FFE047" : "#FFFFFF";
+        ctx.fillText(token, cursorX, ly);
+        cursorX += ctx.measureText(token).width;
+      });
+    });
+    ctx.restore();
+  }
+
+  function drawDebugOverlay(beat, t, cam, w, h) {
+    ctx.save();
+    ctx.fillStyle = "rgba(15, 23, 42, 0.80)";
+    ctx.fillRect(12, 12, w - 24, 98);
+    ctx.fillStyle = "#38BDF8";
+    const fsz = Math.round(h * 0.0125);
+    ctx.font = `bold ${fsz}px monospace`;
+    ctx.fillText(
+      `BEAT ${beat.beat_id} | t=${t.toFixed(2)}s [${beat.start_sec.toFixed(1)}-${beat.end_sec.toFixed(1)}s] | ${beat.transition_in}`,
+      22, 38
+    );
+    const primary = beat.character_actions.find(a => a.is_primary) || beat.character_actions[0];
+    ctx.fillStyle = "#FFE047";
+    ctx.fillText(
+      `ACT: ${primary ? primary.character_id + "." + primary.verb : "NONE"} | EXPR: ${primary ? primary.expression : "-"} | PROP: ${primary && primary.target_prop_id ? primary.target_prop_id : "-"}`,
+      22, 66
+    );
+    ctx.fillStyle = "#4ADE80";
+    ctx.fillText(
+      `CAM: ${beat.camera.framing} zoom=${cam.zoom.toFixed(2)} focus=${beat.camera.focus_character_id} cutaway=${beat.camera.cutaway}`,
+      22, 92
+    );
+    // Reticle on camera focus point
+    ctx.strokeStyle = "rgba(74, 222, 128, 0.75)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cam.cx - 18, cam.cy); ctx.lineTo(cam.cx + 18, cam.cy);
+    ctx.moveTo(cam.cx, cam.cy - 18); ctx.lineTo(cam.cx, cam.cy + 18);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function findActiveBeat(t) {
+    const beats = TIMELINE.beats;
+    for (let i = 0; i < beats.length; i++) {
+      if (t >= beats[i].start_sec && t <= beats[i].end_sec) return beats[i];
+    }
+    return t < beats[0].start_sec ? beats[0] : beats[beats.length - 1];
+  }
+
+  function renderFrame(t) {
+    if (!TIMELINE) return;
+    const w = WIDTH, h = HEIGHT;
+    const beat = findActiveBeat(t);
+    const beatDur = Math.max(0.001, beat.end_sec - beat.start_sec);
+    const beatProgress = clamp((t - beat.start_sec) / beatDur, 0, 1);
+
+    const light = LIGHTINGS[beat.lighting] || LIGHTINGS.morning_warm;
+
+    // Sky gradient background
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, light.skyTop);
+    sky.addColorStop(1, light.skyBot);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle drifting clouds
+    const scaleU = w / 1080;
+    drawCloud(((t * 14 + 140) % (w + 260)) - 130, h * 0.12, 1.3 * scaleU, 0.7);
+    drawCloud(((t * 9 + 620) % (w + 260)) - 130, h * 0.18, 1.0 * scaleU, 0.58);
+
+    // Camera locked onto the beat's active subject/action
+    const camEase = easeInOutCubic(beatProgress);
+    const tx = lerp(beat.camera.target_start[0], beat.camera.target_end[0], camEase);
+    const ty = lerp(beat.camera.target_start[1], beat.camera.target_end[1], camEase);
+    const baseZoom = beat.camera.zoom * scaleU;
+    const cam = {
+      tx, ty,
+      zoom: baseZoom,
+      cx: w * 0.5,
+      cy: h * 0.48,
+    };
+
+    // Build character & prop states at exact time t
+    const propKinds = {};
+    const propStates = {};
+    TIMELINE.props.forEach(p => {
+      propKinds[p.id] = p.kind;
+      const base = beat.continuity_start.props[p.id] || p.initial_position;
+      const endState = beat.continuity_end.props[p.id] || {};
+      propStates[p.id] = {
+        id: p.id,
+        kind: p.kind,
+        position: [...base],
+        ground_z: p.ground_z ?? 0.18,
+        state: endState.state || p.initial_state || "default",
+      };
+    });
+
+    // Apply prop state from previous beat until event hits mid-beat for crisp cause->effect
+    if (beat.index > 0) {
+      const prevProps = TIMELINE.beats[beat.index - 1].continuity_end.props;
+      Object.keys(propStates).forEach(pid => {
+        if (prevProps[pid]) propStates[pid].state = prevProps[pid].state;
+      });
+    }
+    (beat.prop_events || []).forEach(ev => {
+      const triggerAt = ev.at_ratio !== undefined ? ev.at_ratio : 0.45;
+      if (beatProgress >= triggerAt && propStates[ev.prop_id] && ev.state) {
+        propStates[ev.prop_id].state = ev.state;
+      }
+    });
+
+    const charStates = {};
+    const charActions = {};
+    const heldByMap = {};
+    TIMELINE.characters.forEach(ch => {
+      const startPos = beat.continuity_start.characters[ch.id] || ch.initial_position;
+      charStates[ch.id] = {
+        position: [...startPos],
+        facing: ch.initial_facing || 1,
+        ground_z: ch.ground_z ?? 0.18,
+        expression: ch.initial_expression || "neutral",
+        held_prop_id: null,
+      };
+      if (beat.index > 0) {
+        const prevCh = TIMELINE.beats[beat.index - 1].continuity_end.characters[ch.id];
+        if (prevCh) {
+          charStates[ch.id].facing = prevCh.facing;
+          charStates[ch.id].expression = prevCh.expression;
+          charStates[ch.id].held_prop_id = prevCh.held_prop_id;
+        }
+      }
+    });
+
+    beat.character_actions.forEach(act => {
+      const aDur = Math.max(0.001, act.action_end_sec - act.action_start_sec);
+      const aProg = clamp((t - act.action_start_sec) / aDur, 0, 1);
+      const eased = easeInOutCubic(aProg);
+      const st = charStates[act.character_id];
+      st.position = [
+        lerp(act.from_position[0], act.to_position[0], eased),
+        lerp(act.from_position[1], act.to_position[1], eased),
+      ];
+      st.facing = act.facing;
+      st.expression = act.expression;
+      st.held_prop_id = act.held_prop_id || null;
+      if (st.held_prop_id) {
+        heldByMap[st.held_prop_id] = act.character_id;
+      }
+      if (act.verb === "put_down" && aProg > 0.8) {
+        delete heldByMap[act.target_prop_id];
+        st.held_prop_id = null;
+      }
+      charActions[act.character_id] = act;
+    });
+
+    // Draw world base & cutaway
+    const pipeState = propStates["pipe_valve"] ? propStates["pipe_valve"].state : "normal";
+    const cutawayAmount = beat.camera.cutaway ? easeOutCubic(Math.min(1, beatProgress * 3 + 0.35)) : 0;
+    drawEnvironmentBase(light, cam, cutawayAmount, pipeState, t);
+
+    // Draw props that are NOT held by characters
+    TIMELINE.props.forEach(p => {
+      if (p.kind !== "pipe_valve") drawWorldProp(p, propStates[p.id], cam, t, heldByMap);
+    });
+
+    // Depth-sort characters back-to-front by (wx + wy)
+    const sortedChars = [...TIMELINE.characters].sort((a, b) => {
+      const pa = charStates[a.id].position;
+      const pb = charStates[b.id].position;
+      return (pa[0] + pa[1]) - (pb[0] + pb[1]);
+    });
+    sortedChars.forEach(ch => {
+      drawCharacter(ch, charStates[ch.id], charActions[ch.id], propKinds, cam, t, beatProgress);
+    });
+
+    // Draw leak/sparkle foreground effect on top of pit
+    if (propStates["pipe_valve"]) {
+      drawWorldProp(
+        TIMELINE.props.find(p => p.id === "pipe_valve"),
+        propStates["pipe_valve"],
+        cam, t, heldByMap
+      );
+    }
+
+    // Soft atmospheric sunlight tint
+    ctx.fillStyle = light.sunTint;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle transition flash/fade on dissolve_time_skip or hard cutaway entry
+    if (beat.transition_in === "dissolve_time_skip" && beatProgress < 0.14) {
+      ctx.fillStyle = `rgba(255, 248, 232, ${(1 - beatProgress / 0.14) * 0.42})`;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    // Synced yellow-keyword subtitle bar
+    drawSubtitle(beat.narration, beat.keywords, w, h);
+
+    if (DEBUG_MODE) drawDebugOverlay(beat, t, cam, w, h);
+  }
+
+  // Public API invoked by render.py via Chrome headless / CDP
+  window.WULAN_ENGINE = {
+    load(timeline, options = {}) {
+      TIMELINE = timeline;
+      DEBUG_MODE = Boolean(options.debug);
+      WIDTH = options.width || timeline.format.width || 1080;
+      HEIGHT = options.height || timeline.format.height || 1920;
+      canvas.width = WIDTH;
+      canvas.height = HEIGHT;
+      renderFrame(0);
+      return { width: WIDTH, height: HEIGHT, duration: timeline.format.total_duration_sec };
+    },
+    renderAt(t) {
+      renderFrame(t);
+      return canvas.toDataURL("image/png");
+    },
+  };
+})();
+</script>
+</body>
+</html>

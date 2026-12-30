@@ -1,0 +1,1418 @@
+{
+  "engine_version": "2.0.0",
+  "story_id": "warung-kopi-pipa-bocor-001",
+  "title": "Pak Budi & Pipa Bocor di Depan Warung Kopi",
+  "account_identity": "Muse Wulan / Cara Unik (target account; Rick's Clips supplies animated storytelling technique only)",
+  "reference_note": "Story-driven beat mapping, action sync, camera tracking, and cutaway cause-effect inspired by Rick's Clips.",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "total_duration_sec": 24.0
+  },
+  "master_environment": {
+    "default_location_id": "warung_kopi_street",
+    "lighting": "morning_warm",
+    "description": "Consistent isometric 2.5D Indonesian neighborhood street with Warung Kopi, wooden counter, neighboring house, sidewalk with cutaway pipe pit, asphalt road, trees, and street lamp."
+  },
+  "characters": [
+    {
+      "id": "pak_budi",
+      "name": "Pak Budi",
+      "role": "warung_owner",
+      "initial_position": [
+        -2.7,
+        0.95
+      ],
+      "initial_facing": 1,
+      "ground_z": 0.18,
+      "initial_expression": "happy",
+      "style": {
+        "skin": "#DFAB82",
+        "shirt": "#3B7EA1",
+        "pants": "#3A404D",
+        "apron": "#8C583A",
+        "hat": "#262322"
+      }
+    },
+    {
+      "id": "ibu_sari",
+      "name": "Ibu Sari",
+      "role": "customer",
+      "initial_position": [
+        3.55,
+        1.35
+      ],
+      "initial_facing": -1,
+      "ground_z": 0.18,
+      "initial_expression": "neutral",
+      "style": {
+        "skin": "#E6B892",
+        "shirt": "#2A9D8F",
+        "pants": "#334155",
+        "headscarf": "#E76F51"
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "warung_door",
+      "kind": "door",
+      "initial_position": [
+        -1.45,
+        -0.52
+      ],
+      "ground_z": 0.18,
+      "initial_state": "closed"
+    },
+    {
+      "id": "coffee_kettle",
+      "kind": "kettle",
+      "initial_position": [
+        -2.15,
+        0.12
+      ],
+      "ground_z": 0.96,
+      "initial_state": "hot"
+    },
+    {
+      "id": "coffee_cup",
+      "kind": "cup",
+      "initial_position": [
+        -1.72,
+        0.14
+      ],
+      "ground_z": 0.96,
+      "initial_state": "empty"
+    },
+    {
+      "id": "wrench",
+      "kind": "wrench",
+      "initial_position": [
+        0.95,
+        0.65
+      ],
+      "ground_z": 0.18,
+      "initial_state": "ready"
+    },
+    {
+      "id": "pipe_valve",
+      "kind": "pipe_valve",
+      "initial_position": [
+        1.45,
+        1.05
+      ],
+      "ground_z": -0.35,
+      "initial_state": "normal"
+    }
+  ],
+  "beats": [
+    {
+      "beat_id": "B01",
+      "index": 0,
+      "start_sec": 0.0,
+      "end_sec": 3.4,
+      "duration_sec": 3.4,
+      "narration": "Pagi hari, Pak Budi berjalan keluar menuju depan warung kopinya.",
+      "keywords": [
+        "Pagi",
+        "berjalan",
+        "warung",
+        "kopinya"
+      ],
+      "location_id": "warung_kopi_street",
+      "lighting": "morning_warm",
+      "transition_in": "start",
+      "cut_reason": "opening_establishing_beat",
+      "camera": {
+        "framing": "wide_establishing",
+        "zoom": 0.92,
+        "focus_character_id": "pak_budi",
+        "focus_prop_id": null,
+        "target_start": [
+          -2.7,
+          0.95
+        ],
+        "target_end": [
+          -1.45,
+          0.45
+        ],
+        "cutaway": false,
+        "follow_mode": "track_character"
+      },
+      "character_actions": [
+        {
+          "character_id": "pak_budi",
+          "verb": "walk_to",
+          "is_primary": true,
+          "description": "Pak Budi walks along the sidewalk toward the front door of his warung.",
+          "from_position": [
+            -2.7,
+            0.95
+          ],
+          "to_position": [
+            -1.45,
+            0.45
+          ],
+          "facing": 1,
+          "ground_z": 0.18,
+          "expression": "happy",
+          "gesture": null,
+          "reaction_cue": null,
+          "target_prop_id": null,
+          "held_prop_id": null,
+          "release_to_character_id": null,
+          "look_at": null,
+          "action_start_sec": 0.17,
+          "action_peak_sec": 1.768,
+          "action_end_sec": 3.196,
+          "talking": true
+        },
+        {
+          "character_id": "ibu_sari",
+          "verb": "walk_to",
+          "is_primary": false,
+          "description": "Ibu Sari approaches from the right sidewalk toward the warung.",
+          "from_position": [
+            3.55,
+            1.35
+          ],
+          "to_position": [
+            2.85,
+            1.35
+          ],
+          "facing": -1,
+          "ground_z": 0.18,
+          "expression": "neutral",
+          "gesture": null,
+          "reaction_cue": null,
+          "target_prop_id": null,
+          "held_prop_id": null,
+          "release_to_character_id": null,
+          "look_at": null,
+          "action_start_sec": 0.17,
+          "action_peak_sec": 1.768,
+          "action_end_sec": 3.196,
+          "talking": false
+        }
+      ],
+      "prop_events": [],
+      "ambient_events": [],
+      "sfx_cues": [],
+      "continuity_start": {
+        "characters": {
+          "pak_budi": [
+            -2.7,
+            0.95
+          ],
+          "ibu_sari": [
+            3.55,
+            1.35
+          ]
+        },
+        "props": {
+          "warung_door": [
+            -1.45,
+            -0.52
+          ],
+          "coffee_kettle": [
+            -2.15,
+            0.12
+          ],
+          "coffee_cup": [
+            -1.72,
+            0.14
+          ],
+          "wrench": [
+            0.95,
+            0.65
+          ],
+          "pipe_valve": [
+            1.45,
+            1.05
+          ]
+        }
+      },
+      "continuity_end": {
+        "characters": {
+          "pak_budi": {
+            "position": [
+              -1.45,
+              0.45
+            ],
+            "facing": 1,
+            "ground_z": 0.18,
+            "held_prop_id": null,
+            "expression": "happy"
+          },
+          "ibu_sari": {
+            "position": [
+              2.85,
+              1.35
+            ],
+            "facing": -1,
+            "ground_z": 0.18,
+            "held_prop_id": null,
+            "expression": "neutral"
+          }
+        },
+        "props": {
+          "warung_door": {
+            "position": [
+              -1.45,
+              -0.52
+            ],
+            "ground_z": 0.18,
+            "state": "closed",
+            "held_by": null
+          },
+          "coffee_kettle": {
+            "position": [
+              -2.15,
+              0.12
+            ],
+            "ground_z": 0.96,
+            "state": "hot",
+            "held_by": null
+          },
+          "coffee_cup": {
+            "position": [
+              -1.72,
+              0.14
+            ],
+            "ground_z": 0.96,
+            "state": "empty",
+            "held_by": null
+          },
+          "wrench": {
+            "position": [
+              0.95,
+              0.65
+            ],
+            "ground_z": 0.18,
+            "state": "ready",
+            "held_by": null
+          },
+          "pipe_valve": {
+            "position": [
+              1.45,
+              1.05
+            ],
+            "ground_z": -0.35,
+            "state": "normal",
+            "held_by": null
+          }
+        }
+      }
+    },
+    {
+      "beat_id": "B02",
+      "index": 1,
+      "start_sec": 3.4,
+      "end_sec": 6.6,
+      "duration_sec": 3.2,
+      "narration": "Ia membuka pintu warung sambil bersiap melayani pelanggan.",
+      "keywords": [
+        "membuka",
+        "pintu",
+        "melayani"
+      ],
+      "location_id": "warung_kopi_street",
+      "lighting": "morning_warm",
+      "transition_in": "hard_cut_on_action",
+      "cut_reason": "focus_on_door_opening",
+      "camera": {
+        "framing": "medium_action",
+        "zoom": 1.18,
+        "focus_character_id": "pak_budi",
+        "focus_prop_id": "warung_door",
+        "target_start": [
+          -1.45,
+          0.178
+        ],
+        "target_end": [
+          -1.45,
+          0.178
+        ],
+        "cutaway": false,
+        "follow_mode": "lock_action"
+      },
+      "character_actions": [
+        {
+          "character_id": "pak_budi",
+          "verb": "open_door",
+          "is_primary": true,
+          "description": "Pak Budi reaches out and swings open the warung door.",
+          "from_position": [
+            -1.45,
+            0.45
+          ],
+          "to_position": [
+            -1.45,
+            0.45
+          ],
+          "facing": 1,
+          "ground_z": 0.18,
+          "expression": "happy",
+          "gesture": null,
+          "reaction_cue": "sparkle",
+          "target_prop_id": "warung_door",
+          "held_prop_id": null,
+          "release_to_character_id": null,
+          "look_at": null,
+          "action_start_sec": 3.56,
+          "action_peak_sec": 5.064,
+          "action_end_sec": 6.408,
+          "talking": false
+        }
+      ],
+      "prop_events": [
+        {
+          "prop_id": "warung_door",
+          "state": "open",
+          "at_ratio": 0.35
+        }
+      ],
+      "ambient_events": [],
+      "sfx_cues": [],
+      "continuity_start": {
+        "characters": {
+          "pak_budi": [
+            -1.45,
+            0.45
+          ],
+          "ibu_sari": [
+            2.85,
+            1.35
+          ]
+        },
+        "props": {
+          "warung_door": [
+            -1.45,
+            -0.52
+          ],
+          "coffee_kettle": [
+            -2.15,
+            0.12
+          ],
+          "coffee_cup": [
+            -1.72,
+            0.14
+          ],
+          "wrench": [
+            0.95,
+            0.65
+          ],
+          "pipe_valve": [
+            1.45,
+            1.05
+          ]
+        }
+      },
+      "continuity_end": {
+        "characters": {
+          "pak_budi": {
+            "position": [
+              -1.45,
+              0.45
+            ],
+            "facing": 1,
+            "ground_z": 0.18,
+            "held_prop_id": null,
+            "expression": "happy"
+          },
+          "ibu_sari": {
+            "position": [
+              2.85,
+              1.35
+            ],
+            "facing": -1,
+            "ground_z": 0.18,
+            "held_prop_id": null,
+            "expression": "neutral"
+          }
+        },
+        "props": {
+          "warung_door": {
+            "position": [
+              -1.45,
+              -0.52
+            ],
+            "ground_z": 0.18,
+            "state": "open",
+            "held_by": null
+          },
+          "coffee_kettle": {
+            "position": [
+              -2.15,
+              0.12
+            ],
+            "ground_z": 0.96,
+            "state": "hot",
+            "held_by": null
+          },
+          "coffee_cup": {
+            "position": [
+              -1.72,
+              0.14
+            ],
+            "ground_z": 0.96,
+            "state": "empty",
+            "held_by": null
+          },
+          "wrench": {
+            "position": [
+              0.95,
+              0.65
+            ],
+            "ground_z": 0.18,
+            "state": "ready",
+            "held_by": null
+          },
+          "pipe_valve": {
+            "position": [
+              1.45,
+              1.05
+            ],
+            "ground_z": -0.35,
+            "state": "normal",
+            "held_by": null
+          }
+        }
+      }
+    },
+    {
+      "beat_id": "B03",
+      "index": 2,
+      "start_sec": 6.6,
+      "end_sec": 10.0,
+      "duration_sec": 3.4,
+      "narration": "Pak Budi menuangkan kopi panas ke cangkir di meja.",
+      "keywords": [
+        "menuangkan",
+        "kopi",
+        "panas",
+        "cangkir"
+      ],
+      "location_id": "warung_kopi_street",
+      "lighting": "morning_warm",
+      "transition_in": "hard_cut_on_action",
+      "cut_reason": "move_to_counter_coffee_action",
+      "camera": {
+        "framing": "over_shoulder_prop",
+        "zoom": 1.32,
+        "focus_character_id": "pak_budi",
+        "focus_prop_id": "coffee_cup",
+        "target_start": [
+          -1.553,
+          0.332
+        ],
+        "target_end": [
+          -1.801,
+          0.4
+        ],
+        "cutaway": false,
+        "follow_mode": "lock_action"
+      },
+      "character_actions": [
+        {
+          "character_id": "pak_budi",
+          "verb": "pour",
+          "is_primary": true,
+          "description": "Pak Budi lifts the hot kettle and pours steaming coffee into the cup.",
+          "from_position": [
+            -1.45,
+            0.45
+          ],
+          "to_position": [
+            -1.85,
+            0.56
+          ],
+          "facing": -1,
+          "ground_z": 0.18,
+          "expression": "focused",
+          "gesture": null,
+          "reaction_cue": null,
+          "target_prop_id": "coffee_kettle",
+          "held_prop_id": "coffee_kettle",
+          "release_to_character_id": null,
+          "look_at": null,
+          "action_start_sec": 6.77,
+          "action_peak_sec": 8.368,
+          "action_end_sec": 9.796,
+          "talking": false
+        }
+      ],
+      "prop_events": [
+        {
+          "prop_id": "coffee_kettle",
+          "state": "pouring",
+          "at_ratio": 0.1
+        },
+        {
+          "prop_id": "coffee_cup",
+          "state": "filled",
+          "at_ratio": 0.55
+        }
+      ],
+      "ambient_events": [],
+      "sfx_cues": [],
+      "continuity_start": {
+        "characters": {
+          "pak_budi": [
+            -1.45,
+            0.45
+          ],
+          "ibu_sari": [
+            2.85,
+            1.35
+          ]
+        },
+        "props": {
+          "warung_door": [
+            -1.45,
+            -0.52
+          ],
+          "coffee_kettle": [
+            -2.15,
+            0.12
+          ],
+          "coffee_cup": [
+            -1.72,
+            0.14
+          ],
+          "wrench": [
+            0.95,
+            0.65
+          ],
+          "pipe_valve": [
+            1.45,
+            1.05
+          ]
+        }
+      },
+      "continuity_end": {
+        "characters": {
+          "pak_budi": {
+            "position": [
+              -1.85,
+              0.56
+            ],
+            "facing": -1,
+            "ground_z": 0.18,
+            "held_prop_id": "coffee_kettle",
+            "expression": "focused"
+          },
+          "ibu_sari": {
+            "position": [
+              2.85,
+              1.35
+            ],
+            "facing": -1,
+            "ground_z": 0.18,
+            "held_prop_id": null,
+            "expression": "neutral"
+          }
+        },
+        "props": {
+          "warung_door": {
+            "position": [
+              -1.45,
+              -0.52
+            ],
+            "ground_z": 0.18,
+            "state": "open",
+            "held_by": null
+          },
+          "coffee_kettle": {
+            "position": [
+              -1.85,
+              0.56
+            ],
+            "ground_z": 0.96,
+            "state": "pouring",
+            "held_by": "pak_budi"
+          },
+          "coffee_cup": {
+            "position": [
+              -1.72,
+              0.14
+            ],
+            "ground_z": 0.96,
+            "state": "filled",
+            "held_by": null
+          },
+          "wrench": {
+            "position": [
+              0.95,
+              0.65
+            ],
+            "ground_z": 0.18,
+            "state": "ready",
+            "held_by": null
+          },
+          "pipe_valve": {
+            "position": [
+              1.45,
+              1.05
+            ],
+            "ground_z": -0.35,
+            "state": "normal",
+            "held_by": null
+          }
+        }
+      }
+    },
+    {
+      "beat_id": "B04",
+      "index": 3,
+      "start_sec": 10.0,
+      "end_sec": 13.4,
+      "duration_sec": 3.4,
+      "narration": "Tiba-tiba ia kaget melihat air menyembur dari trotoar depan.",
+      "keywords": [
+        "kaget",
+        "air",
+        "menyembur",
+        "trotoar"
+      ],
+      "location_id": "warung_kopi_street",
+      "lighting": "morning_warm",
+      "transition_in": "reaction_cut",
+      "cut_reason": "show_surprise_reaction_to_leak",
+      "camera": {
+        "framing": "medium_action",
+        "zoom": 1.18,
+        "focus_character_id": "pak_budi",
+        "focus_prop_id": "pipe_valve",
+        "target_start": [
+          -0.926,
+          0.697
+        ],
+        "target_end": [
+          0.658,
+          0.856
+        ],
+        "cutaway": false,
+        "follow_mode": "lock_action"
+      },
+      "character_actions": [
+        {
+          "character_id": "pak_budi",
+          "verb": "react_surprised",
+          "is_primary": true,
+          "description": "Pak Budi sets the kettle aside, jumps in surprise, and rushes toward the spraying water.",
+          "from_position": [
+            -1.85,
+            0.56
+          ],
+          "to_position": [
+            0.35,
+            0.78
+          ],
+          "facing": 1,
+          "ground_z": 0.18,
+          "expression": "surprised",
+          "gesture": null,
+          "reaction_cue": "exclamation",
+          "target_prop_id": null,
+          "held_prop_id": null,
+          "release_to_character_id": null,
+          "look_at": null,
+          "action_start_sec": 10.17,
+          "action_peak_sec": 11.768,
+          "action_end_sec": 13.196,
+          "talking": true
+        },
+        {
+          "character_id": "ibu_sari",
+          "verb": "point_at",
+          "is_primary": false,
+          "description": "Ibu Sari points toward the spraying puddle on the sidewalk.",
+          "from_position": [
+            2.85,
+            1.35
+          ],
+          "to_position": [
+            2.45,
+            1.3
+          ],
+          "facing": -1,
+          "ground_z": 0.18,
+          "expression": "worried",
+          "gesture": null,
+          "reaction_cue": "sweat",
+          "target_prop_id": "pipe_valve",
+          "held_prop_id": null,
+          "release_to_character_id": null,
+          "look_at": null,
+          "action_start_sec": 10.17,
+          "action_peak_sec": 11.768,
+          "action_end_sec": 13.196,
+          "talking": false
+        }
+      ],
+      "prop_events": [
+        {
+          "prop_id": "pipe_valve",
+          "state": "leaking",
+          "at_ratio": 0.15
+        }
+      ],
+      "ambient_events": [],
+      "sfx_cues": [],
+      "continuity_start": {
+        "characters": {
+          "pak_budi": [
+            -1.85,
+            0.56
+          ],
+          "ibu_sari": [
+            2.85,
+            1.35
+          ]
+        },
+        "props": {
+          "warung_door": [
+            -1.45,
+            -0.52
+          ],
+          "coffee_kettle": [
+            -1.85,
+            0.56
+          ],
+          "coffee_cup": [
+            -1.72,
+            0.14
+          ],
+          "wrench": [
+            0.95,
+            0.65
+          ],
+          "pipe_valve": [
+            1.45,
+            1.05
+          ]
+        }
+      },
+      "continuity_end": {
+        "characters": {
+          "pak_budi": {
+            "position": [
+              0.35,
+              0.78
+            ],
+            "facing": 1,
+            "ground_z": 0.18,
+            "held_prop_id": null,
+            "expression": "surprised"
+          },
+          "ibu_sari": {
+            "position": [
+              2.45,
+              1.3
+            ],
+            "facing": -1,
+            "ground_z": 0.18,
+            "held_prop_id": null,
+            "expression": "worried"
+          }
+        },
+        "props": {
+          "warung_door": {
+            "position": [
+              -1.45,
+              -0.52
+            ],
+            "ground_z": 0.18,
+            "state": "open",
+            "held_by": null
+          },
+          "coffee_kettle": {
+            "position": [
+              -1.85,
+              0.56
+            ],
+            "ground_z": 0.96,
+            "state": "pouring",
+            "held_by": null
+          },
+          "coffee_cup": {
+            "position": [
+              -1.72,
+              0.14
+            ],
+            "ground_z": 0.96,
+            "state": "filled",
+            "held_by": null
+          },
+          "wrench": {
+            "position": [
+              0.95,
+              0.65
+            ],
+            "ground_z": 0.18,
+            "state": "ready",
+            "held_by": null
+          },
+          "pipe_valve": {
+            "position": [
+              1.45,
+              1.05
+            ],
+            "ground_z": -0.35,
+            "state": "leaking",
+            "held_by": null
+          }
+        }
+      }
+    },
+    {
+      "beat_id": "B05",
+      "index": 4,
+      "start_sec": 13.4,
+      "end_sec": 16.9,
+      "duration_sec": 3.5,
+      "narration": "Di bawah tanah, sambungan pipa ternyata bocor.",
+      "keywords": [
+        "bawah",
+        "tanah",
+        "pipa",
+        "bocor"
+      ],
+      "location_id": "warung_kopi_street",
+      "lighting": "morning_warm",
+      "transition_in": "cutaway_reveal",
+      "cut_reason": "reveal_underground_leaking_pipe",
+      "camera": {
+        "framing": "cutaway_interior",
+        "zoom": 1.22,
+        "focus_character_id": "pak_budi",
+        "focus_prop_id": "pipe_valve",
+        "target_start": [
+          0.658,
+          0.856
+        ],
+        "target_end": [
+          0.924,
+          0.906
+        ],
+        "cutaway": true,
+        "follow_mode": "lock_action"
+      },
+      "character_actions": [
+        {
+          "character_id": "pak_budi",
+          "verb": "inspect",
+          "is_primary": true,
+          "description": "Pak Budi leans in to inspect the exposed underground water pipe and leaking valve.",
+          "from_position": [
+            0.35,
+            0.78
+          ],
+          "to_position": [
+            0.72,
+            0.85
+          ],
+          "facing": 1,
+          "ground_z": 0.18,
+          "expression": "worried",
+          "gesture": null,
+          "reaction_cue": "sweat",
+          "target_prop_id": "pipe_valve",
+          "held_prop_id": null,
+          "release_to_character_id": null,
+          "look_at": null,
+          "action_start_sec": 13.575,
+          "action_peak_sec": 15.22,
+          "action_end_sec": 16.69,
+          "talking": false
+        }
+      ],
+      "prop_events": [],
+      "ambient_events": [],
+      "sfx_cues": [],
+      "continuity_start": {
+        "characters": {
+          "pak_budi": [
+            0.35,
+            0.78
+          ],
+          "ibu_sari": [
+            2.45,
+            1.3
+          ]
+        },
+        "props": {
+          "warung_door": [
+            -1.45,
+            -0.52
+          ],
+          "coffee_kettle": [
+            -1.85,
+            0.56
+          ],
+          "coffee_cup": [
+            -1.72,
+            0.14
+          ],
+          "wrench": [
+            0.95,
+            0.65
+          ],
+          "pipe_valve": [
+            1.45,
+            1.05
+          ]
+        }
+      },
+      "continuity_end": {
+        "characters": {
+          "pak_budi": {
+            "position": [
+              0.72,
+              0.85
+            ],
+            "facing": 1,
+            "ground_z": 0.18,
+            "held_prop_id": null,
+            "expression": "worried"
+          },
+          "ibu_sari": {
+            "position": [
+              2.45,
+              1.3
+            ],
+            "facing": -1,
+            "ground_z": 0.18,
+            "held_prop_id": null,
+            "expression": "worried"
+          }
+        },
+        "props": {
+          "warung_door": {
+            "position": [
+              -1.45,
+              -0.52
+            ],
+            "ground_z": 0.18,
+            "state": "open",
+            "held_by": null
+          },
+          "coffee_kettle": {
+            "position": [
+              -1.85,
+              0.56
+            ],
+            "ground_z": 0.96,
+            "state": "pouring",
+            "held_by": null
+          },
+          "coffee_cup": {
+            "position": [
+              -1.72,
+              0.14
+            ],
+            "ground_z": 0.96,
+            "state": "filled",
+            "held_by": null
+          },
+          "wrench": {
+            "position": [
+              0.95,
+              0.65
+            ],
+            "ground_z": 0.18,
+            "state": "ready",
+            "held_by": null
+          },
+          "pipe_valve": {
+            "position": [
+              1.45,
+              1.05
+            ],
+            "ground_z": -0.35,
+            "state": "leaking",
+            "held_by": null
+          }
+        }
+      }
+    },
+    {
+      "beat_id": "B06",
+      "index": 5,
+      "start_sec": 16.9,
+      "end_sec": 20.5,
+      "duration_sec": 3.6,
+      "narration": "Pak Budi segera mengencangkan katup pipa memakai kunci pas.",
+      "keywords": [
+        "mengencangkan",
+        "katup",
+        "pipa",
+        "kunci"
+      ],
+      "location_id": "warung_kopi_street",
+      "lighting": "morning_warm",
+      "transition_in": "hard_cut_on_action",
+      "cut_reason": "show_valve_repair_action",
+      "camera": {
+        "framing": "cutaway_interior",
+        "zoom": 1.22,
+        "focus_character_id": "pak_budi",
+        "focus_prop_id": "pipe_valve",
+        "target_start": [
+          0.924,
+          0.906
+        ],
+        "target_end": [
+          1.068,
+          0.928
+        ],
+        "cutaway": true,
+        "follow_mode": "lock_action"
+      },
+      "character_actions": [
+        {
+          "character_id": "pak_budi",
+          "verb": "fix",
+          "is_primary": true,
+          "description": "Pak Budi tightens the brass valve with the wrench until the leak stops.",
+          "from_position": [
+            0.72,
+            0.85
+          ],
+          "to_position": [
+            0.92,
+            0.88
+          ],
+          "facing": 1,
+          "ground_z": 0.18,
+          "expression": "focused",
+          "gesture": null,
+          "reaction_cue": "check",
+          "target_prop_id": "wrench",
+          "held_prop_id": "wrench",
+          "release_to_character_id": null,
+          "look_at": null,
+          "action_start_sec": 17.08,
+          "action_peak_sec": 18.772,
+          "action_end_sec": 20.284,
+          "talking": false
+        }
+      ],
+      "prop_events": [
+        {
+          "prop_id": "pipe_valve",
+          "state": "fixed",
+          "at_ratio": 0.65
+        }
+      ],
+      "ambient_events": [],
+      "sfx_cues": [],
+      "continuity_start": {
+        "characters": {
+          "pak_budi": [
+            0.72,
+            0.85
+          ],
+          "ibu_sari": [
+            2.45,
+            1.3
+          ]
+        },
+        "props": {
+          "warung_door": [
+            -1.45,
+            -0.52
+          ],
+          "coffee_kettle": [
+            -1.85,
+            0.56
+          ],
+          "coffee_cup": [
+            -1.72,
+            0.14
+          ],
+          "wrench": [
+            0.95,
+            0.65
+          ],
+          "pipe_valve": [
+            1.45,
+            1.05
+          ]
+        }
+      },
+      "continuity_end": {
+        "characters": {
+          "pak_budi": {
+            "position": [
+              0.92,
+              0.88
+            ],
+            "facing": 1,
+            "ground_z": 0.18,
+            "held_prop_id": "wrench",
+            "expression": "focused"
+          },
+          "ibu_sari": {
+            "position": [
+              2.45,
+              1.3
+            ],
+            "facing": -1,
+            "ground_z": 0.18,
+            "held_prop_id": null,
+            "expression": "worried"
+          }
+        },
+        "props": {
+          "warung_door": {
+            "position": [
+              -1.45,
+              -0.52
+            ],
+            "ground_z": 0.18,
+            "state": "open",
+            "held_by": null
+          },
+          "coffee_kettle": {
+            "position": [
+              -1.85,
+              0.56
+            ],
+            "ground_z": 0.96,
+            "state": "pouring",
+            "held_by": null
+          },
+          "coffee_cup": {
+            "position": [
+              -1.72,
+              0.14
+            ],
+            "ground_z": 0.96,
+            "state": "filled",
+            "held_by": null
+          },
+          "wrench": {
+            "position": [
+              0.92,
+              0.88
+            ],
+            "ground_z": 0.18,
+            "state": "ready",
+            "held_by": "pak_budi"
+          },
+          "pipe_valve": {
+            "position": [
+              1.45,
+              1.05
+            ],
+            "ground_z": -0.35,
+            "state": "fixed",
+            "held_by": null
+          }
+        }
+      }
+    },
+    {
+      "beat_id": "B07",
+      "index": 6,
+      "start_sec": 20.5,
+      "end_sec": 24.0,
+      "duration_sec": 3.5,
+      "narration": "Air kembali aman, dan Pak Budi tersenyum menyapa Ibu Sari.",
+      "keywords": [
+        "aman",
+        "tersenyum",
+        "menyapa",
+        "Ibu",
+        "Sari"
+      ],
+      "location_id": "warung_kopi_street",
+      "lighting": "morning_warm",
+      "transition_in": "match_pan",
+      "cut_reason": "happy_payoff_and_character_connection",
+      "camera": {
+        "framing": "wide_establishing",
+        "zoom": 0.92,
+        "focus_character_id": "pak_budi",
+        "focus_prop_id": null,
+        "target_start": [
+          0.92,
+          0.88
+        ],
+        "target_end": [
+          0.92,
+          0.88
+        ],
+        "cutaway": false,
+        "follow_mode": "lock_action"
+      },
+      "character_actions": [
+        {
+          "character_id": "pak_budi",
+          "verb": "wave",
+          "is_primary": true,
+          "description": "Pak Budi stands proudly and waves warmly to Ibu Sari.",
+          "from_position": [
+            0.92,
+            0.88
+          ],
+          "to_position": [
+            0.92,
+            0.88
+          ],
+          "facing": 1,
+          "ground_z": 0.18,
+          "expression": "proud",
+          "gesture": null,
+          "reaction_cue": "sparkle",
+          "target_prop_id": null,
+          "held_prop_id": null,
+          "release_to_character_id": null,
+          "look_at": null,
+          "action_start_sec": 20.675,
+          "action_peak_sec": 22.32,
+          "action_end_sec": 23.79,
+          "talking": true
+        },
+        {
+          "character_id": "ibu_sari",
+          "verb": "react_happy",
+          "is_primary": false,
+          "description": "Ibu Sari smiles happily and nods in appreciation.",
+          "from_position": [
+            2.45,
+            1.3
+          ],
+          "to_position": [
+            2.15,
+            1.2
+          ],
+          "facing": -1,
+          "ground_z": 0.18,
+          "expression": "happy",
+          "gesture": null,
+          "reaction_cue": "heart",
+          "target_prop_id": null,
+          "held_prop_id": null,
+          "release_to_character_id": null,
+          "look_at": null,
+          "action_start_sec": 20.675,
+          "action_peak_sec": 22.32,
+          "action_end_sec": 23.79,
+          "talking": false
+        }
+      ],
+      "prop_events": [],
+      "ambient_events": [],
+      "sfx_cues": [],
+      "continuity_start": {
+        "characters": {
+          "pak_budi": [
+            0.92,
+            0.88
+          ],
+          "ibu_sari": [
+            2.45,
+            1.3
+          ]
+        },
+        "props": {
+          "warung_door": [
+            -1.45,
+            -0.52
+          ],
+          "coffee_kettle": [
+            -1.85,
+            0.56
+          ],
+          "coffee_cup": [
+            -1.72,
+            0.14
+          ],
+          "wrench": [
+            0.92,
+            0.88
+          ],
+          "pipe_valve": [
+            1.45,
+            1.05
+          ]
+        }
+      },
+      "continuity_end": {
+        "characters": {
+          "pak_budi": {
+            "position": [
+              0.92,
+              0.88
+            ],
+            "facing": 1,
+            "ground_z": 0.18,
+            "held_prop_id": null,
+            "expression": "proud"
+          },
+          "ibu_sari": {
+            "position": [
+              2.15,
+              1.2
+            ],
+            "facing": -1,
+            "ground_z": 0.18,
+            "held_prop_id": null,
+            "expression": "happy"
+          }
+        },
+        "props": {
+          "warung_door": {
+            "position": [
+              -1.45,
+              -0.52
+            ],
+            "ground_z": 0.18,
+            "state": "open",
+            "held_by": null
+          },
+          "coffee_kettle": {
+            "position": [
+              -1.85,
+              0.56
+            ],
+            "ground_z": 0.96,
+            "state": "pouring",
+            "held_by": null
+          },
+          "coffee_cup": {
+            "position": [
+              -1.72,
+              0.14
+            ],
+            "ground_z": 0.96,
+            "state": "filled",
+            "held_by": null
+          },
+          "wrench": {
+            "position": [
+              0.92,
+              0.88
+            ],
+            "ground_z": 0.18,
+            "state": "ready",
+            "held_by": null
+          },
+          "pipe_valve": {
+            "position": [
+              1.45,
+              1.05
+            ],
+            "ground_z": -0.35,
+            "state": "fixed",
+            "held_by": null
+          }
+        }
+      }
+    }
+  ]
+}

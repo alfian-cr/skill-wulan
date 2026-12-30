@@ -1,2 +1,5 @@
 .DS_Store
 node_modules/
+__pycache__/
+isometric-explainer-2-5d/examples/out/frames/
+

@@ -38,3 +38,26 @@ Skill ini membuat video penjelasan pendek (30–90 detik) dalam format vertikal 
 - Jangan menyalin karakter, bangunan, logo, atau identitas kreator tertentu dari video referensi. Gunakan gaya visual saja.
 - Jangan menampilkan watermark platform atau nama akun dari video lain.
 - Teks harus dalam bahasa yang diminta pengguna. Jika tidak disebutkan, gunakan Bahasa Indonesia.
+
+## Animation Engine v2 (Narration-Locked Storytelling)
+
+Untuk mencegah animasi melenceng dari narasi atau kamera menyorot aktivitas yang berbeda, gunakan pipeline terintegrasi di folder `engine/`:
+
+1. **Storyboard Mapping (`engine/storyboard_compiler.py`)**: petakan setiap kalimat narasi menjadi satu beat visual lengkap (`character_id`, `verb`, `target_prop_id`, `expression`, `reaction_cue`, `camera.framing`, `cut_reason`).
+2. **Action Synchronization**: setiap aksi karakter dikunci pada jendela `[action_start_sec, action_peak_sec, action_end_sec]` di dalam rentang waktu kalimat narasi yang sama.
+3. **Camera Direction**: kamera otomatis mengunci `focus_character_id` (dan `focus_prop_id` saat interaksi objek), tidak boleh bergerak acak meninggalkan aksi utama.
+4. **Character Animation (`engine/renderer.html`)**: karakter berartikulasi dengan gerakan tubuh, ekspresi wajah dinamis, gestur tangan, siklus jalan dengan bayangan kontak di tanah (`ground_z`), interaksi objek yang menempel di tangan, dan reaksi visual.
+5. **Scene Continuity**: posisi karakter, properti, status pintu/pipa, lokasi, dan pencahayaan dilacak terus-menerus di `continuity_start` dan `continuity_end` antarbeat.
+6. **Story-Driven Editing**: perpindahan adegan menggunakan `transition_in` yang beralasan (`hard_cut_on_action`, `match_pan`, `cutaway_reveal`, `reaction_cut`, `dissolve_time_skip`) mengikuti alur cerita dan VO.
+7. **Automatic Pre-Render Validation (`engine/validator.py`)**: jalankan pemeriksaan otomatis sebelum render final. Jika ada kesalahan kritis (aksi pasif, kamera tidak fokus pada karakter aktif, teleportasi, atau aksi keluar timeline), render diblokir.
+
+### Perintah Eksekusi
+
+```bash
+python3 isometric-explainer-2-5d/engine/storyboard_compiler.py <story.json> -o <timeline.json>
+python3 isometric-explainer-2-5d/engine/validator.py <timeline.json> --report-md <report.md>
+python3 isometric-explainer-2-5d/engine/render.py <timeline.json> -o <out_dir> --width 540 --height 960 --fps 15
+```
+
+Untuk render final vertikal 9:16: gunakan `--width 1080 --height 1920 --fps 30`. Gunakan `--debug` saat QA untuk menampilkan overlay beat, aksi, dan titik fokus kamera.
+

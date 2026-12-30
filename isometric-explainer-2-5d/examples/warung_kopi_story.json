@@ -1,0 +1,324 @@
+{
+  "story_id": "warung-kopi-pipa-bocor-001",
+  "title": "Pak Budi & Pipa Bocor di Depan Warung Kopi",
+  "account_identity": "Muse Wulan / Cara Unik (target account; Rick's Clips supplies animated storytelling technique only)",
+  "reference_note": "Story-driven beat mapping, action sync, camera tracking, and cutaway cause-effect inspired by Rick's Clips.",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "master_environment": {
+    "default_location_id": "warung_kopi_street",
+    "lighting": "morning_warm",
+    "description": "Consistent isometric 2.5D Indonesian neighborhood street with Warung Kopi, wooden counter, neighboring house, sidewalk with cutaway pipe pit, asphalt road, trees, and street lamp."
+  },
+  "characters": [
+    {
+      "id": "pak_budi",
+      "name": "Pak Budi",
+      "role": "warung_owner",
+      "initial_position": [-2.7, 0.95],
+      "initial_facing": 1,
+      "ground_z": 0.18,
+      "initial_expression": "happy",
+      "style": {
+        "skin": "#DFAB82",
+        "shirt": "#3B7EA1",
+        "pants": "#3A404D",
+        "apron": "#8C583A",
+        "hat": "#262322"
+      }
+    },
+    {
+      "id": "ibu_sari",
+      "name": "Ibu Sari",
+      "role": "customer",
+      "initial_position": [3.55, 1.35],
+      "initial_facing": -1,
+      "ground_z": 0.18,
+      "initial_expression": "neutral",
+      "style": {
+        "skin": "#E6B892",
+        "shirt": "#2A9D8F",
+        "pants": "#334155",
+        "headscarf": "#E76F51"
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "warung_door",
+      "kind": "door",
+      "initial_position": [-1.45, -0.52],
+      "ground_z": 0.18,
+      "initial_state": "closed"
+    },
+    {
+      "id": "coffee_kettle",
+      "kind": "kettle",
+      "initial_position": [-2.15, 0.12],
+      "ground_z": 0.96,
+      "initial_state": "hot"
+    },
+    {
+      "id": "coffee_cup",
+      "kind": "cup",
+      "initial_position": [-1.72, 0.14],
+      "ground_z": 0.96,
+      "initial_state": "empty"
+    },
+    {
+      "id": "wrench",
+      "kind": "wrench",
+      "initial_position": [0.95, 0.65],
+      "ground_z": 0.18,
+      "initial_state": "ready"
+    },
+    {
+      "id": "pipe_valve",
+      "kind": "pipe_valve",
+      "initial_position": [1.45, 1.05],
+      "ground_z": -0.35,
+      "initial_state": "normal"
+    }
+  ],
+  "beats": [
+    {
+      "beat_id": "B01",
+      "narration": "Pagi hari, Pak Budi berjalan keluar menuju depan warung kopinya.",
+      "keywords": ["Pagi", "berjalan", "warung", "kopinya"],
+      "location_id": "warung_kopi_street",
+      "lighting": "morning_warm",
+      "duration_sec": 3.4,
+      "camera": {
+        "framing": "wide_establishing",
+        "focus_character_id": "pak_budi"
+      },
+      "character_actions": [
+        {
+          "character_id": "pak_budi",
+          "verb": "walk_to",
+          "is_primary": true,
+          "description": "Pak Budi walks along the sidewalk toward the front door of his warung.",
+          "from_position": [-2.7, 0.95],
+          "to_position": [-1.45, 0.45],
+          "expression": "happy",
+          "talking": true
+        },
+        {
+          "character_id": "ibu_sari",
+          "verb": "walk_to",
+          "is_primary": false,
+          "description": "Ibu Sari approaches from the right sidewalk toward the warung.",
+          "from_position": [3.55, 1.35],
+          "to_position": [2.85, 1.35],
+          "expression": "neutral"
+        }
+      ],
+      "cut_reason": "opening_establishing_shot"
+    },
+    {
+      "beat_id": "B02",
+      "narration": "Ia membuka pintu warung sambil bersiap melayani pelanggan.",
+      "keywords": ["membuka", "pintu", "melayani"],
+      "location_id": "warung_kopi_street",
+      "lighting": "morning_warm",
+      "duration_sec": 3.2,
+      "transition_in": "hard_cut_on_action",
+      "cut_reason": "focus_on_door_opening",
+      "camera": {
+        "framing": "medium_action",
+        "focus_character_id": "pak_budi",
+        "focus_prop_id": "warung_door"
+      },
+      "character_actions": [
+        {
+          "character_id": "pak_budi",
+          "verb": "open_door",
+          "is_primary": true,
+          "description": "Pak Budi reaches out and swings open the warung door.",
+          "from_position": [-1.45, 0.45],
+          "to_position": [-1.45, 0.45],
+          "target_prop_id": "warung_door",
+          "expression": "happy",
+          "reaction_cue": "sparkle"
+        }
+      ],
+      "prop_events": [
+        { "prop_id": "warung_door", "state": "open", "at_ratio": 0.35 }
+      ]
+    },
+    {
+      "beat_id": "B03",
+      "narration": "Pak Budi menuangkan kopi panas ke cangkir di meja.",
+      "keywords": ["menuangkan", "kopi", "panas", "cangkir"],
+      "location_id": "warung_kopi_street",
+      "lighting": "morning_warm",
+      "duration_sec": 3.4,
+      "transition_in": "hard_cut_on_action",
+      "cut_reason": "move_to_counter_coffee_action",
+      "camera": {
+        "framing": "over_shoulder_prop",
+        "focus_character_id": "pak_budi",
+        "focus_prop_id": "coffee_cup"
+      },
+      "character_actions": [
+        {
+          "character_id": "pak_budi",
+          "verb": "pour",
+          "is_primary": true,
+          "description": "Pak Budi lifts the hot kettle and pours steaming coffee into the cup.",
+          "from_position": [-1.45, 0.45],
+          "to_position": [-1.85, 0.56],
+          "target_prop_id": "coffee_kettle",
+          "expression": "focused"
+        }
+      ],
+      "prop_events": [
+        { "prop_id": "coffee_kettle", "state": "pouring", "at_ratio": 0.1 },
+        { "prop_id": "coffee_cup", "state": "filled", "at_ratio": 0.55 }
+      ]
+    },
+    {
+      "beat_id": "B04",
+      "narration": "Tiba-tiba ia kaget melihat air menyembur dari trotoar depan.",
+      "keywords": ["kaget", "air", "menyembur", "trotoar"],
+      "location_id": "warung_kopi_street",
+      "lighting": "morning_warm",
+      "duration_sec": 3.4,
+      "transition_in": "reaction_cut",
+      "cut_reason": "show_surprise_reaction_to_leak",
+      "camera": {
+        "framing": "medium_action",
+        "focus_character_id": "pak_budi",
+        "focus_prop_id": "pipe_valve"
+      },
+      "character_actions": [
+        {
+          "character_id": "pak_budi",
+          "verb": "react_surprised",
+          "is_primary": true,
+          "description": "Pak Budi sets the kettle aside, jumps in surprise, and rushes toward the spraying water.",
+          "from_position": [-1.85, 0.56],
+          "to_position": [0.35, 0.78],
+          "expression": "surprised",
+          "reaction_cue": "exclamation",
+          "talking": true
+        },
+        {
+          "character_id": "ibu_sari",
+          "verb": "point_at",
+          "is_primary": false,
+          "description": "Ibu Sari points toward the spraying puddle on the sidewalk.",
+          "from_position": [2.85, 1.35],
+          "to_position": [2.45, 1.3],
+          "target_prop_id": "pipe_valve",
+          "expression": "worried",
+          "reaction_cue": "sweat"
+        }
+      ],
+      "prop_events": [
+        { "prop_id": "pipe_valve", "state": "leaking", "at_ratio": 0.15 }
+      ]
+    },
+    {
+      "beat_id": "B05",
+      "narration": "Di bawah tanah, sambungan pipa ternyata bocor.",
+      "keywords": ["bawah", "tanah", "pipa", "bocor"],
+      "location_id": "warung_kopi_street",
+      "lighting": "morning_warm",
+      "duration_sec": 3.5,
+      "transition_in": "cutaway_reveal",
+      "cut_reason": "reveal_underground_leaking_pipe",
+      "camera": {
+        "framing": "cutaway_interior",
+        "focus_character_id": "pak_budi",
+        "focus_prop_id": "pipe_valve",
+        "cutaway": true
+      },
+      "character_actions": [
+        {
+          "character_id": "pak_budi",
+          "verb": "inspect",
+          "is_primary": true,
+          "description": "Pak Budi leans in to inspect the exposed underground water pipe and leaking valve.",
+          "from_position": [0.35, 0.78],
+          "to_position": [0.72, 0.85],
+          "target_prop_id": "pipe_valve",
+          "expression": "worried",
+          "reaction_cue": "sweat"
+        }
+      ]
+    },
+    {
+      "beat_id": "B06",
+      "narration": "Pak Budi segera mengencangkan katup pipa memakai kunci pas.",
+      "keywords": ["mengencangkan", "katup", "pipa", "kunci"],
+      "location_id": "warung_kopi_street",
+      "lighting": "morning_warm",
+      "duration_sec": 3.6,
+      "transition_in": "hard_cut_on_action",
+      "cut_reason": "show_valve_repair_action",
+      "camera": {
+        "framing": "cutaway_interior",
+        "focus_character_id": "pak_budi",
+        "focus_prop_id": "pipe_valve",
+        "cutaway": true
+      },
+      "character_actions": [
+        {
+          "character_id": "pak_budi",
+          "verb": "fix",
+          "is_primary": true,
+          "description": "Pak Budi tightens the brass valve with the wrench until the leak stops.",
+          "from_position": [0.72, 0.85],
+          "to_position": [0.92, 0.88],
+          "target_prop_id": "wrench",
+          "expression": "focused",
+          "reaction_cue": "check"
+        }
+      ],
+      "prop_events": [
+        { "prop_id": "pipe_valve", "state": "fixed", "at_ratio": 0.65 }
+      ]
+    },
+    {
+      "beat_id": "B07",
+      "narration": "Air kembali aman, dan Pak Budi tersenyum menyapa Ibu Sari.",
+      "keywords": ["aman", "tersenyum", "menyapa", "Ibu", "Sari"],
+      "location_id": "warung_kopi_street",
+      "lighting": "morning_warm",
+      "duration_sec": 3.5,
+      "transition_in": "match_pan",
+      "cut_reason": "happy_payoff_and_character_connection",
+      "camera": {
+        "framing": "wide_establishing",
+        "focus_character_id": "pak_budi"
+      },
+      "character_actions": [
+        {
+          "character_id": "pak_budi",
+          "verb": "wave",
+          "is_primary": true,
+          "description": "Pak Budi stands proudly and waves warmly to Ibu Sari.",
+          "from_position": [0.92, 0.88],
+          "to_position": [0.92, 0.88],
+          "expression": "proud",
+          "reaction_cue": "sparkle",
+          "talking": true
+        },
+        {
+          "character_id": "ibu_sari",
+          "verb": "react_happy",
+          "is_primary": false,
+          "description": "Ibu Sari smiles happily and nods in appreciation.",
+          "from_position": [2.45, 1.3],
+          "to_position": [2.15, 1.2],
+          "expression": "happy",
+          "reaction_cue": "heart"
+        }
+      ]
+    }
+  ]
+}

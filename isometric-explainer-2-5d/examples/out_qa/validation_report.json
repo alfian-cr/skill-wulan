@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "story_id": "warung-kopi-pipa-bocor-001",
+  "title": "Pak Budi & Pipa Bocor di Depan Warung Kopi",
+  "summary": {
+    "total_beats": 7,
+    "total_duration_sec": 24.0,
+    "error_count": 0,
+    "warning_count": 0,
+    "narration_visual_alignment_score": 1.0
+  },
+  "errors": [],
+  "warnings": []
+}

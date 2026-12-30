@@ -101,3 +101,8 @@
 - Test two reference techniques as two separate short clips when the user wants both studied, so each can be judged on its own instead of blended.
 
 - Lock one still frame at final detail before animating when model quality is the open question, since a frame is cheaper to redo than a rendered scene.
+
+## Executable Animation Engine Integration
+
+- For isometric 2.5D story clips, enforce the rules above automatically with [storyboard_compiler.py](../isometric-explainer-2-5d/engine/storyboard_compiler.py), [validator.py](../isometric-explainer-2-5d/engine/validator.py), and [render.py](../isometric-explainer-2-5d/engine/render.py). The validator blocks rendering if the camera drifts off the acting character, an action spills outside its narration beat, or continuity breaks between shots.
+
