@@ -1,0 +1,8 @@
+name: "reference_driven_animation_production"
+title: "Reference Driven Animation Production"
+description: "Produce an animated video from reference videos or an uploaded production skill without mixing concepts or adopting an example identity, with characters acting on the narration with feet grounded, a detailed living environment, stated render cost, and a judged short test before a longer final."
+category: "Media"
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: active
